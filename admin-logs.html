@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8"><title>系统操作日志</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand">管理员后台</span>
+    <div>
+        <a href="/admin-clubs.html" class="btn btn-outline-light btn-sm">社团管理</a>
+        <a href="/admin-activities.html" class="btn btn-outline-light btn-sm">活动管理</a>
+        <a href="/admin-registrations.html" class="btn btn-outline-light btn-sm">报名管理</a>
+        <a href="/admin-logs.html" class="btn btn-light btn-sm">操作日志</a>
+        <button onclick="logout()" class="btn btn-warning btn-sm">退出</button>
+    </div>
+</nav>
+<div class="container mt-4">
+    <h4>系统操作日志</h4>
+    <table class="table table-bordered table-hover mt-3">
+        <thead><tr><th>ID</th><th>操作人</th><th>操作内容</th><th>方法</th><th>执行耗时(ms)</th><th>操作时间</th></tr></thead>
+        <tbody id="tb"></tbody>
+    </table>
+    <div id="pager" class="d-flex gap-2"></div>
+</div>
+<script>
+    let cur = 1;
+    async function load(p=1){
+        cur = p;
+        const r = await fetch(`/api/admin/log/page?page=${p}&size=10`).then(x=>x.json());
+        tb.innerHTML = r.data.records.map(l=>`<tr>
+    <td>${l.id}</td><td>${l.operator}</td><td>${l.operation}</td>
+    <td><code>${l.method}</code></td><td>${l.costTime}</td><td>${l.opTime}</td>
+  </tr>`).join('');
+        pager.innerHTML = `<button class="btn btn-sm btn-outline-secondary" onclick="load(${cur-1})" ${cur<=1?'disabled':''}>上一页</button>
+  <span class="align-self-center">第 ${cur}/${r.data.pages} 页</span>
+  <button class="btn btn-sm btn-outline-secondary" onclick="load(${cur+1})" ${cur>=r.data.pages?'disabled':''}>下一页</button>`;
+    }
+    function logout(){ fetch('/api/auth/logout').then(()=>location.href='/login.html'); }
+    load(1);
+</script>
+</body>
+</html>

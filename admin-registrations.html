@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8"><title>活动报名管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand">管理员后台</span>
+    <div>
+        <a href="/admin-clubs.html" class="btn btn-outline-light btn-sm">社团管理</a>
+        <a href="/admin-activities.html" class="btn btn-outline-light btn-sm">活动管理</a>
+        <a href="/admin-registrations.html" class="btn btn-light btn-sm">报名管理</a>
+        <a href="/admin-logs.html" class="btn btn-outline-light btn-sm">操作日志</a>
+        <button onclick="logout()" class="btn btn-warning btn-sm">退出</button>
+    </div>
+</nav>
+<div class="container mt-4">
+    <div class="d-flex gap-2 mb-3">
+        <select id="activityId" class="form-select" style="max-width:380px" onchange="load()"></select>
+    </div>
+    <table class="table table-bordered">
+        <thead><tr><th>学生姓名</th><th>账号</th><th>活动名称</th><th>所属社团</th><th>报名时间</th><th>状态</th></tr></thead>
+        <tbody id="tb"></tbody>
+    </table>
+</div>
+<script>
+    async function init(){
+        const r = await fetch('/api/activity/page?size=100').then(x=>x.json());
+        activityId.innerHTML = r.data.records.map(a=>`<option value="${a.id}">${a.title}</option>`).join('');
+        if(r.data.records.length) load();
+    }
+    async function load(){
+        if(!activityId.value) return;
+        const r = await fetch('/api/registration/activity/'+activityId.value).then(x=>x.json());
+        tb.innerHTML = r.data.map(x=>`<tr>
+    <td>${x.realName}</td><td>${x.username}</td><td>${x.activityTitle}</td>
+    <td>${x.clubName}</td><td>${x.regTime}</td><td>${x.status}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="text-center">暂无报名</td></tr>';
+    }
+    function logout(){ fetch('/api/auth/logout').then(()=>location.href='/login.html'); }
+    init();
+</script>
+</body>
+</html>

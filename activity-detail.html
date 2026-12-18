@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8"><title>活动详情</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-4" style="max-width:760px">
+    <div class="card p-4" id="box"></div>
+    <a href="/activities.html" class="btn btn-secondary mt-3">返回列表</a>
+</div>
+<script>
+    const id=new URLSearchParams(location.search).get('id');
+    async function load(){
+        const r=await fetch('/api/activity/'+id).then(x=>x.json());
+        const a=r.data;
+        box.innerHTML=`<h3>${a.title}</h3>
+    ${a.poster ? `<img src="${a.poster}" class="img-fluid mb-3" style="max-height:240px">` : ''}
+    <p><b>所属社团：</b>${a.clubName}</p>
+    <p><b>活动时间：</b>${a.startTime} 至 ${a.endTime}</p>
+    <p><b>活动地点：</b>${a.location}</p>
+    <p><b>报名人数：</b>${a.currentNum}/${a.maxNum}（${a.status}）</p>
+    <p><b>活动介绍：</b>${a.description}</p>
+    <button onclick="signUp()" class="btn btn-primary">在线报名</button>
+    <button onclick="cancel()" class="btn btn-outline-danger">取消报名</button>`;
+    }
+    async function signUp(){
+        const r=await fetch('/api/registration/signUp/'+id,{method:'POST'}).then(x=>x.json());
+        alert(r.msg); load();
+    }
+    async function cancel(){
+        const r=await fetch('/api/registration/cancel/'+id,{method:'POST'}).then(x=>x.json());
+        alert(r.msg); load();
+    }
+    load();
+</script>
+</body>
+</html>
